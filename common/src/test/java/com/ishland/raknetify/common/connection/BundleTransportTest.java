@@ -288,21 +288,32 @@ class BundleTransportTest {
         }
     }
 
-    /** Queued gameplay shares the fence's FIFO stream when its ACK is late. */
-    @Test
-    void shortBacklogProgressesBeforeFenceAcknowledgement() {
+    /**
+     * Queued gameplay shares the fence's FIFO stream when its ACK is late.
+     *
+     * @param existingLane whether the fence shares the lane of an unacknowledged predecessor
+     */
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void shortBacklogProgressesBeforeFenceAcknowledgement(final boolean existingLane) {
         var server = server(true);
         var client = client();
         var receipts = new Receipts();
         server.pipeline().addFirst(receipts);
         try {
+            int lane = existingLane ? 2 : 0;
+            if (existingLane) {
+                send(server, 2);
+                client.writeInbound((Object) server.readOutbound());
+                expect(client, 2);
+            }
             send(server, 6);
             client.writeInbound((Object) server.readOutbound());
             send(server, 2, 7, 2, 7, 2, 7, 2, 7, 2);
-            assertEquals(10, receipts.pending.size());
+            assertEquals(existingLane ? 11 : 10, receipts.pending.size());
             for (int i = 0; i < 9; i++) {
                 FrameData frame = server.readOutbound();
-                assertEquals(0, frame.getOrderChannel());
+                assertEquals(lane, frame.getOrderChannel());
                 client.writeInbound(frame);
             }
             expect(client, 6, 2, 7, 2, 7, 2, 7, 2, 7, 2);

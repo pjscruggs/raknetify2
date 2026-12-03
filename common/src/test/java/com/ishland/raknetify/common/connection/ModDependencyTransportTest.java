@@ -160,9 +160,9 @@ class ModDependencyTransportTest {
         assertNull(endpoint.write(message).cause());
     }
 
-    /** Only the first small reliable successor may travel immediately behind an opaque payload. */
+    /** A bounded group of small successors shares the opaque payload’s FIFO lane. */
     @org.junit.jupiter.api.Test
-    void opaquePayloadPipelinesOneSmallSuccessorWithoutOpeningAnotherLane() {
+    void opaquePayloadPipelinesSmallSuccessorsWithoutOpeningAnotherLane() {
         var codec = new RakNetSimpleMultiChannelCodec(0xfd);
         codec.addHandler(new CustomPayloadChannel.PayloadClassifier(id -> id == 24));
         codec.addHandler((bytes, quiet) -> bytes.getUnsignedByte(bytes.readerIndex()));
@@ -174,18 +174,24 @@ class ModDependencyTransportTest {
             var payload = Unpooled.buffer().writeByte(24).writeByte(8);
             payload.writeCharSequence("test:new", java.nio.charset.StandardCharsets.US_ASCII);
             server.writeOutbound(payload);
-            server.writeOutbound(Unpooled.buffer().writeByte(2));
+            for (int i = 0; i < 3; i++) {
+                server.writeOutbound(Unpooled.buffer().writeByte(2));
+            }
             server.writeOutbound(Unpooled.buffer().writeByte(3));
-            expectFrame(server, 7);
-            expectFrame(server, 7);
-            expectFrame(server, 7);
-            receipts.pending.removeLast().setSuccess();
-            receipts.pending.removeLast().setSuccess();
+            for (int i = 0; i < 5; i++) {
+                expectFrame(server, 7);
+            }
+            while (receipts.pending.size() > 1) {
+                receipts.pending.removeLast().setSuccess();
+            }
             assertTrue(server.outboundMessages().isEmpty());
             receipts.pending.removeFirst().setSuccess();
             expectFrame(server, 3);
             receipts.pending.removeFirst().setSuccess();
         } finally {
+            while (!receipts.pending.isEmpty()) {
+                receipts.pending.removeFirst().trySuccess();
+            }
             server.finishAndReleaseAll();
         }
     }

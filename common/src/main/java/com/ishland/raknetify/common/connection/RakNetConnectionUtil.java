@@ -105,7 +105,7 @@ public class RakNetConnectionUtil {
             config.setMaxPendingFrameSets(Constants.MAX_PENDING_FRAME_SETS);
             config.setRetryDelayNanos(TimeUnit.NANOSECONDS.convert(50, TimeUnit.MILLISECONDS));
             config.setDefaultPendingFrameSets(Constants.DEFAULT_PENDING_FRAME_SETS);
-            config.setNACKEnabled(false);
+            config.setNACKEnabled(true);
             config.setNoDelayEnabled(false);
             //            config.setIgnoreResendGauge(true);
 

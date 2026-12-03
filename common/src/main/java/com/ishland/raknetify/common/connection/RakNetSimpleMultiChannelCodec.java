@@ -155,6 +155,12 @@ public class RakNetSimpleMultiChannelCodec extends ChannelDuplexHandler {
     /** Bound the extra traffic that can delay another lane behind an undeclared payload. */
     private static final int MAX_OPAQUE_SUCCESSOR_BYTES = 512;
 
+    /** Limits the traffic moved to the opaque payload's reliable FIFO lane. */
+    private static final int MAX_OPAQUE_SUCCESSORS = 3;
+
+    /** Number of additional small gameplay packets eligible to follow the opaque payload. */
+    private int opaqueSuccessors;
+
     /**
      * Delivery of the immediately preceding undeclared payload, cleared on each subsequent write.
      */
@@ -390,8 +396,8 @@ public class RakNetSimpleMultiChannelCodec extends ChannelDuplexHandler {
     }
 
     /**
-     * Carries one small reliable successor on the same FIFO lane as an outstanding opaque payload.
-     * Its own fence prevents a later update from overtaking the migrated packet.
+     * Carries a short sequence of small reliable successors on an outstanding opaque payload’s FIFO
+     * lane. Each migrated packet retains its own fence.
      *
      * @param ctx outbound application context
      * @param buf encoded game packet
@@ -407,12 +413,7 @@ public class RakNetSimpleMultiChannelCodec extends ChannelDuplexHandler {
             writeBackground(ctx, buf, lane, promise);
             return;
         }
-        boolean follows =
-                opaqueDelivery != null
-                        && !opaqueDelivery.isDone()
-                        && lane >= 0
-                        && buf.readableBytes() <= MAX_OPAQUE_SUCCESSOR_BYTES;
-        opaqueDelivery = null;
+        boolean follows = acceptsOpaqueSuccessor(lane, buf.readableBytes());
         final FrameData frame = routedFrame(ctx, buf, follows ? opaqueLane : lane);
         ChannelPromise completion = promise;
         if (follows || ModPayloadOrdering.requiresFence(lane)) {
@@ -420,9 +421,31 @@ public class RakNetSimpleMultiChannelCodec extends ChannelDuplexHandler {
         }
         if (lane == ModPayloadOrdering.UNDECLARED) {
             opaqueDelivery = completion;
+            opaqueSuccessors = MAX_OPAQUE_SUCCESSORS;
             opaqueLane = frame.getOrderChannel();
         }
         emit(ctx, frame, completion);
+    }
+
+    /**
+     * Checks whether the next write can use the outstanding opaque payload's order lane.
+     *
+     * @param lane natural route of the new write
+     * @param bytes encoded size before compression
+     * @return whether the write may use the same reliable FIFO lane
+     */
+    private boolean acceptsOpaqueSuccessor(final int lane, final int bytes) {
+        if (opaqueDelivery == null) {
+            return false;
+        }
+        if (opaqueDelivery.isDone() || lane < 0 || bytes > MAX_OPAQUE_SUCCESSOR_BYTES) {
+            opaqueDelivery = null;
+            return false;
+        }
+        if (--opaqueSuccessors == 0) {
+            opaqueDelivery = null;
+        }
+        return true;
     }
 
     /**

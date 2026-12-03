@@ -66,7 +66,7 @@ final class BundleDelivery extends ChannelDuplexHandler {
     private static final int MAX_IN_FLIGHT_FENCES = 32;
 
     /** Switch earlier when ordinary gameplay starts piling up behind a delivery fence. */
-    private static final int GAMEPLAY_BURST_QUEUE_FRAMES = 8;
+    private static final int GAMEPLAY_BURST_QUEUE_FRAMES = 4;
 
     /** Leave a small homogeneous run of fences within its normal acknowledgement window. */
     private static final int BURST_QUEUE_FRAMES = 128;
@@ -208,7 +208,7 @@ final class BundleDelivery extends ChannelDuplexHandler {
      * @return whether the active FIFO prefix can accept this write
      */
     private boolean canPipeline(final Object message, final int lane) {
-        int limit = burst && lane == BURST_LANE ? MAX_IN_FLIGHT_BURST : MAX_IN_FLIGHT_FENCES;
+        int limit = burst ? MAX_IN_FLIGHT_BURST : MAX_IN_FLIGHT_FENCES;
         return lane >= 0
                 && lane == fences.getFirst().lane()
                 && fences.size() < limit
@@ -429,16 +429,27 @@ final class BundleDelivery extends ChannelDuplexHandler {
         int lane = orderedLane(next.message());
         boolean share = burst && canShareLane(next.message(), lane);
         boolean ordered = next.mixed() || share;
-        if (!canSend(next.message(), ordered, share ? BURST_LANE : lane)) {
+        int destination = share ? burstLane() : lane;
+        if (!canSend(next.message(), ordered, destination)) {
             return false;
         }
         queue.removeFirst();
         bytes -= next.bytes();
         if (share) {
-            ((FrameData) next.message()).setOrderChannel(BURST_LANE);
+            ((FrameData) next.message()).setOrderChannel(destination);
         }
         send(ctx, next.message(), next.promise(), ordered);
         return true;
+    }
+
+    /**
+     * Uses an already ordered prefix when one lane can carry the entire backlog.
+     *
+     * @return active reliable lane, or the default lane after cross-lane prerequisites drain
+     */
+    private int burstLane() {
+        int lane = fences.isEmpty() ? solePendingLane() : fences.getFirst().lane();
+        return lane >= 0 ? lane : BURST_LANE;
     }
 
     /**
