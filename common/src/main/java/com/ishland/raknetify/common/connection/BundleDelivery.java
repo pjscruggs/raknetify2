@@ -65,7 +65,10 @@ final class BundleDelivery extends ChannelDuplexHandler {
     /** Bounds completion records when newer datagrams arrive before the oldest one. */
     private static final int MAX_IN_FLIGHT_FENCES = 32;
 
-    /** Begin draining on one lane while there is still room for incoming game traffic. */
+    /** Switch earlier when ordinary gameplay starts piling up behind a delivery fence. */
+    private static final int GAMEPLAY_BURST_QUEUE_FRAMES = 8;
+
+    /** Leave a small homogeneous run of fences within its normal acknowledgement window. */
     private static final int BURST_QUEUE_FRAMES = 128;
 
     /** Large packets can create significant pressure even in a short queue. */
@@ -153,7 +156,7 @@ final class BundleDelivery extends ChannelDuplexHandler {
         }
         bytes += size;
         queue.addLast(new Waiting(message, promise, mixed, size));
-        if (burst || backlogRequiresBurst()) {
+        if (burst || backlogRequiresBurst(mixed)) {
             burst = true;
             drain(ctx);
         }
@@ -162,10 +165,12 @@ final class BundleDelivery extends ChannelDuplexHandler {
     /**
      * Starts draining on one lane when either queue dimension shows pressure.
      *
+     * @param mixed whether the new queued write already carries a fence
      * @return whether the backlog has reached a frame or byte threshold
      */
-    private boolean backlogRequiresBurst() {
-        return queue.size() >= BURST_QUEUE_FRAMES || bytes >= BURST_QUEUE_BYTES;
+    private boolean backlogRequiresBurst(final boolean mixed) {
+        int frameLimit = mixed ? BURST_QUEUE_FRAMES : GAMEPLAY_BURST_QUEUE_FRAMES;
+        return queue.size() >= frameLimit || bytes >= BURST_QUEUE_BYTES;
     }
 
     /**

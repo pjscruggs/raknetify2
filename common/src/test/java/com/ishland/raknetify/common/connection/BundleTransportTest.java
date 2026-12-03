@@ -288,6 +288,48 @@ class BundleTransportTest {
         }
     }
 
+    /** Queued gameplay shares the fence's FIFO stream when its ACK is late. */
+    @Test
+    void shortBacklogProgressesBeforeFenceAcknowledgement() {
+        var server = server(true);
+        var client = client();
+        var receipts = new Receipts();
+        server.pipeline().addFirst(receipts);
+        try {
+            send(server, 6);
+            client.writeInbound((Object) server.readOutbound());
+            send(server, 2, 7, 2, 7, 2, 7, 2, 7, 2);
+            assertEquals(10, receipts.pending.size());
+            for (int i = 0; i < 9; i++) {
+                FrameData frame = server.readOutbound();
+                assertEquals(0, frame.getOrderChannel());
+                client.writeInbound(frame);
+            }
+            expect(client, 6, 2, 7, 2, 7, 2, 7, 2, 7, 2);
+            var oldest = receipts.pending.removeFirst();
+            while (!receipts.pending.isEmpty()) {
+                receipts.pending.removeFirst().setSuccess();
+            }
+            oldest.setSuccess();
+            send(server, 2, 7);
+            FrameData entity = server.readOutbound();
+            FrameData terrain = server.readOutbound();
+            try {
+                assertEquals(2, entity.getOrderChannel());
+                assertEquals(7, terrain.getOrderChannel());
+            } finally {
+                entity.release();
+                terrain.release();
+            }
+        } finally {
+            while (!receipts.pending.isEmpty()) {
+                receipts.pending.removeFirst().trySuccess();
+            }
+            server.finishAndReleaseAll();
+            client.finishAndReleaseAll();
+        }
+    }
+
     /** A busy lane can carry a mod update as soon as the other lane has drained. */
     @Test
     void modFenceUsesTheRemainingLaneAfterPartialAcknowledgements() {
