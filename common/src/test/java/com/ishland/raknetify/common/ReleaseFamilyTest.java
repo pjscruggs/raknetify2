@@ -39,8 +39,7 @@ class ReleaseFamilyTest {
     /** Stable, patch, snapshot and build identifiers preserve their leading numeric family. */
     @Test
     void recognizesSupportedVersionForms() {
-        for (String version :
-                List.of("26.4", "26.4.1", "26.4-rc.1", "26.4-rc-1", "26.4+build.1")) {
+        for (String version : List.of("26.4", "26.4.1", "26.4-rc.1", "26.4-rc-1", "26.4+build.1")) {
             assertEquals(new ReleaseFamily(26, 4), ReleaseFamily.parse(version));
         }
         assertEquals(new ReleaseFamily(1, 21), ReleaseFamily.parse("1.21.11"));
