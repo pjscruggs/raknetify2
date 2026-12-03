@@ -22,7 +22,7 @@ def helpers():
 def inputs(args, common):
     """Resolve separate client and server inputs so disabled translation cannot masquerade as coverage."""
     api = ['fabric-api-fabric']
-    preview_api = ['fabric-api-26.4-pre-3'] if args.mode == 'ordered' else []
+    preview_api = ['fabric-api-26.4-rc-1'] if args.mode == 'ordered' else []
     via = ['viaversion-26.2', 'viafabric-26.2']
     pairs = {
         'via-client': ([], api + via),

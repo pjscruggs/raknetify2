@@ -48,7 +48,7 @@ public final class MinecraftVersions {
     // Keep this exact preview predicate aligned with the Minecraft dependency in fabric.mod.json.
     /** Whether the runtime matches the specifically supported 26.4 preview API. */
     public static final boolean IS_26_4_PREVIEW =
-            "26.4-pre.3".equals(CURRENT) || "26.4-pre-3".equals(CURRENT);
+            "26.4-rc.1".equals(CURRENT) || "26.4-rc-1".equals(CURRENT);
 
     /** Prevents construction of the immutable runtime-version flags. */
     private MinecraftVersions() {}
