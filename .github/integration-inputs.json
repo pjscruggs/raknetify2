@@ -61,16 +61,16 @@
       "version": "Fabric-26.3-v2.21.0"
     },
     "fabric-api-26.4-rc-1": {
-      "filename": "fabric-api-0.168.1+26.4.jar",
-      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/Bslqen7E/fabric-api-0.168.1%2B26.4.jar",
-      "sha512": "3eef43c19cd169598ad9b26a0b02b2844ccd12b4c57e4b53da4308ac0fac113fc8213037195b95f444b0d7701a259e002a33c65058c058dac2bf9cc119ba240c",
-      "version": "0.168.1+26.4"
+      "filename": "fabric-api-0.169.0+26.4.jar",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/zOnQYoPu/fabric-api-0.169.0%2B26.4.jar",
+      "sha512": "9dbb1a928d47be9686d624409b639ae41ff4a365da5b71d66b9f16a2a5aa29cbe1f6cd77bfa94dd2d25117e21a5815b4cf62ecfcf56846bc0cbecd07cab59a7e",
+      "version": "0.169.0+26.4"
     },
     "fabric-api-fabric": {
-      "filename": "fabric-api-0.166.2+26.3.jar",
-      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/Zns5SSRA/fabric-api-0.166.2%2B26.3.jar",
-      "sha512": "fb686a9fa923248328107a12498229d6951e316257f18b7d0e4cbd6885ba447ed50a44076a8a5ba47cfe2043b329db3587ab000aeab1face26b2587a5d4ba6b5",
-      "version": "0.166.2+26.3"
+      "filename": "fabric-api-0.169.0+26.3.jar",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/nhe4QKNC/fabric-api-0.169.0%2B26.3.jar",
+      "sha512": "de3cf06d71059aeaf57f8e24ef32ca32316ef0d97b499998797807c30d87509868dad221d752658d50f0a4940342cd4dbe11ded3aa7a04b8c9c3c2c2c86b6772",
+      "version": "0.169.0+26.3"
     },
     "minihud-26.3": {
       "filename": "minihud-fabric-26.3-0.41.2.jar",
