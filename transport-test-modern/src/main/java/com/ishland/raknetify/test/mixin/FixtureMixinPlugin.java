@@ -82,8 +82,8 @@ public final class FixtureMixinPlugin implements IMixinConfigPlugin {
                         .getMetadata()
                         .getVersion()
                         .getFriendlyString();
-        boolean snapshot = "26.4-rc.1".equals(version) || "26.4-rc-1".equals(version);
-        return mixinClassName.endsWith(".EncryptionLogin26_4Mixin") == snapshot;
+        boolean uses26_4Login = "26.4".equals(version) || version.startsWith("26.4-");
+        return mixinClassName.endsWith(".EncryptionLogin26_4Mixin") == uses26_4Login;
     }
 
     /**

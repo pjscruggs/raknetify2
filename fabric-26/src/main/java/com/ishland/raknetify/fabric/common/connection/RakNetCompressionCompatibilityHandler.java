@@ -53,10 +53,10 @@ public class RakNetCompressionCompatibilityHandler extends ChannelDuplexHandler 
     public void write(
             final ChannelHandlerContext ctx, final Object msg, final ChannelPromise promise)
             throws Exception {
-        // The snapshot renamed this packet, so evaluate the old class reference only on earlier
+        // Minecraft 26.4 renamed this packet, so evaluate the old class reference only on earlier
         // versions.
         boolean setupCompression =
-                MinecraftVersions.IS_26_4_PREVIEW
+                MinecraftVersions.IS_26_4
                         ? "net.minecraft.network.protocol.login.ClientboundSetupCompressionPacket"
                                 .equals(msg.getClass().getName())
                         : msg instanceof ClientboundLoginCompressionPacket;

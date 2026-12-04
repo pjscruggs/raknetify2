@@ -109,7 +109,7 @@ public final class MinecraftRuntime {
                 ModPlatform.get().configDirectory());
         handleMappings();
 
-        if (ModPlatform.get().isClient() && !MinecraftVersions.IS_26_4_PREVIEW) {
+        if (ModPlatform.get().isClient() && !MinecraftVersions.IS_26_4) {
             DebugHudUtil1_21_9.init();
         }
 
