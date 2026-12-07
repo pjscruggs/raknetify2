@@ -76,8 +76,6 @@ shadowJar {
     archiveClassifier = ''
     // Minecraft supplies FastUtil. Bundling it would create duplicate packages in the loader's module layer.
     dependencies { exclude(dependency('it.unimi.dsi:fastutil')) }
-    // Keep Commons Math private so Forge's module layer cannot see split packages from other mods.
-    relocate 'org.apache.commons.math3', 'com.ishland.raknetify.shaded.org.apache.commons.math3'
     exclude 'module-info.class'
     exclude 'META-INF/versions/*/module-info.class'
     from rootProject.file('LICENSE')

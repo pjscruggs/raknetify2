@@ -64,6 +64,8 @@ subprojects {
             exclude 'META-INF/services/java.net.spi.InetAddressResolverProvider'
             exclude 'META-INF/services/sun.net.spi.nameservice.NameServiceDescriptor'
             relocate 'org.xbill.DNS', 'com.ishland.raknetify.internal.dns'
+            // Keep Commons Math private across every shaded loader artifact.
+            relocate 'org.apache.commons.math3', 'com.ishland.raknetify.shaded.org.apache.commons.math3'
         }
     }
 	apply plugin: 'net.ltgt.errorprone'
