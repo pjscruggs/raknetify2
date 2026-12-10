@@ -66,16 +66,14 @@ public final class RaknetEncryptionProbe extends SimpleChannelInboundHandler<Obj
      */
     private static final SecretKey KEY = new SecretKeySpec(new byte[16], "AES");
 
-    /**
-     * Exact supported snapshot protocol with an options acknowledgement before cipher installation.
-     */
-    private static final int OPTIONS_PROTOCOL = 1073742176;
-
     /** Known payload checked after the server's real frame decryption. */
     private static final long CHALLENGE = 0x5d37a91b046ce28fL;
 
     /** Negotiated native protocol determines the historical login packet fields. */
     private final int protocol;
+
+    /** Whether this protocol acknowledges login options before installing ciphers. */
+    private final boolean acknowledgesOptions;
 
     /** Message size used to exercise either ordinary or fragmented encrypted frames. */
     private final int payloadSize;
@@ -83,7 +81,7 @@ public final class RaknetEncryptionProbe extends SimpleChannelInboundHandler<Obj
     /** Expected native outcome: fixture echo, rejected session, or rejected nonce. */
     private final String mode;
 
-    /** Snapshot traffic secrets established by the native client handshake. */
+    /** 26.4 traffic secrets established by the native client handshake. */
     private @org.jspecify.annotations.Nullable NativeLoginTrafficKeys trafficKeys;
 
     /** Distinguishes the initial encryption request from the later native rejection packet. */
@@ -101,6 +99,12 @@ public final class RaknetEncryptionProbe extends SimpleChannelInboundHandler<Obj
      */
     private RaknetEncryptionProbe(final int protocol, final int payloadSize, final String mode) {
         this.protocol = protocol;
+        // Minecraft 26.4 and its two release candidates share the options exchange.
+        this.acknowledgesOptions =
+                switch (protocol) {
+                    case 778, 1073742176, 1073742177 -> true;
+                    default -> false;
+                };
         this.payloadSize = payloadSize;
         this.mode = mode;
     }
@@ -206,7 +210,7 @@ public final class RaknetEncryptionProbe extends SimpleChannelInboundHandler<Obj
                 checkThrottle(buffer);
             } else if (answered && !"echo".equals(mode)) {
                 checkRejection(buffer);
-            } else if (answered && protocol == OPTIONS_PROTOCOL) {
+            } else if (answered && acknowledgesOptions) {
                 answerOptions(context, buffer);
             } else {
                 answerKey(context, buffer);
@@ -233,7 +237,7 @@ public final class RaknetEncryptionProbe extends SimpleChannelInboundHandler<Obj
         }
         ByteBuf reply = Unpooled.buffer().writeByte(1);
         try {
-            if (protocol == OPTIONS_PROTOCOL) {
+            if (acknowledgesOptions) {
                 trafficKeys =
                         NativeLoginTrafficKeys.negotiate(
                                 request, reply, protocol, "rejected-nonce".equals(mode));
@@ -253,7 +257,7 @@ public final class RaknetEncryptionProbe extends SimpleChannelInboundHandler<Obj
         if ("rejected-nonce".equals(mode)) {
             return;
         }
-        if (protocol != OPTIONS_PROTOCOL) {
+        if (!acknowledgesOptions) {
             enableEncryption(context);
         }
     }
@@ -281,7 +285,7 @@ public final class RaknetEncryptionProbe extends SimpleChannelInboundHandler<Obj
     }
 
     /**
-     * Acknowledges the snapshot's plaintext options request before installing encrypted framing.
+     * Acknowledges the server's plaintext options request before installing encrypted framing.
      *
      * @param context native connection waiting for the options acknowledgement
      * @param request decoded options packet with its original packet identifier
