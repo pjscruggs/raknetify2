@@ -28,7 +28,7 @@ class CompatibilityReportTest(unittest.TestCase):
         for entry in self.plan.cases(self.tier):
             folder = self.folder / entry['scenario']
             folder.mkdir()
-            row = dict(entry, schema=1, client=entry['server'] if entry['scenario'] == 'snapshot' else '26.3', status='passed', revision='expected', raknetify='fixture', sha256='a' * 64,
+            row = dict(entry, schema=1, client=entry['server'] if entry['scenario'] == 'native-26.4' else '26.3', status='passed', revision='expected', raknetify='fixture', sha256='a' * 64,
                        inputs=self.plan.expected_inputs(entry['scenario'], entry['mode']))
             (folder / 'result.json').write_text(json.dumps(row))
 

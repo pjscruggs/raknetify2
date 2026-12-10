@@ -22,7 +22,7 @@ def helpers():
 def inputs(args, common):
     """Resolve separate client and server inputs so disabled translation cannot masquerade as coverage."""
     api = ['fabric-api-fabric']
-    preview_api = ['fabric-api-26.4-rc-1'] if args.mode == 'ordered' else []
+    api_26_4 = ['fabric-api-26.4'] if args.mode == 'ordered' else []
     via = ['viaversion-26.2', 'viafabric-26.2']
     pairs = {
         'via-client': ([], api + via),
@@ -30,7 +30,7 @@ def inputs(args, common):
         'mod-payloads': (api + ['carpet-fabric', 'servux-fabric', 'no-chat-reports-fabric'],
                          api + ['carpet-fabric', 'minihud-26.3', 'malilib-26.3', 'no-chat-reports-fabric']),
         'terrain': ([], []),
-        'snapshot': (preview_api, preview_api),
+        'native-26.4': (api_26_4, api_26_4),
         'reference-pack': (common.manifest()['packs']['server'], common.manifest()['packs']['client']),
         'grim': (api + ['grimac-26.3'], []),
         'proxy-native': (api + ['fabricproxy-lite'], []),
@@ -99,7 +99,7 @@ def play(args, common, authority, server):
         controller = pool.submit(transitions, server, args, common, cancelled)
         try:
             env = os.environ.copy()
-            if args.scenario == 'snapshot' and sys.platform == 'linux':
+            if args.scenario == 'native-26.4' and sys.platform == 'linux':
                 # SDL releases EGL before a native shutdown callback returns to it under Xvfb.
                 env['LD_PRELOAD'] = 'libEGL.so.1 ' + env.get('LD_PRELOAD', '')
             with log.open('w', encoding='utf-8') as output:
@@ -169,7 +169,7 @@ def main():
     parser = argparse.ArgumentParser()
     for name in ['jar', 'fixture', 'work-dir', 'assets-dir', 'cache-dir']:
         parser.add_argument('--' + name, type=Path, required=True)
-    parser.add_argument('--scenario', choices=['via-client', 'via-plus', 'mod-payloads', 'terrain', 'snapshot', 'reference-pack', 'grim', 'proxy', 'proxy-native'], required=True)
+    parser.add_argument('--scenario', choices=['via-client', 'via-plus', 'mod-payloads', 'terrain', 'native-26.4', 'reference-pack', 'grim', 'proxy', 'proxy-native'], required=True)
     parser.add_argument('--proxy-jar', type=Path)
     parser.add_argument('--server-version', default='26.3')
     parser.add_argument('--mode', choices=['multichannel', 'ordered'], default='multichannel')

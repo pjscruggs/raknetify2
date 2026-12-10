@@ -60,11 +60,11 @@
       "sha512": "ee7733f50049b9f847f3abeea7a1dcb429932a5e9be16e9ab4e1d7db752ff7e43f5a449f8d971fa60e6f96917e509a05d86a03399a71be2749449ef91ec39f67",
       "version": "Fabric-26.3-v2.21.0"
     },
-    "fabric-api-26.4-rc-1": {
-      "filename": "fabric-api-0.169.0+26.4.jar",
-      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/zOnQYoPu/fabric-api-0.169.0%2B26.4.jar",
-      "sha512": "9dbb1a928d47be9686d624409b639ae41ff4a365da5b71d66b9f16a2a5aa29cbe1f6cd77bfa94dd2d25117e21a5815b4cf62ecfcf56846bc0cbecd07cab59a7e",
-      "version": "0.169.0+26.4"
+    "fabric-api-26.4": {
+      "filename": "fabric-api-0.169.3+26.4.jar",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/QTMtwM7B/fabric-api-0.169.3%2B26.4.jar",
+      "sha512": "4c9ff353ab454881448714bbbeceff68578822fb18455b6f2cd980ab43b3398b00a4bae06957c7f9bdc9ae3b800f27968530100f810eb194cb45cb32245b2f55",
+      "version": "0.169.3+26.4"
     },
     "fabric-api-fabric": {
       "filename": "fabric-api-0.169.0+26.3.jar",

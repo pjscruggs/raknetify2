@@ -10,7 +10,7 @@ from types import SimpleNamespace
 
 def cases(tier):
     """Keep pull requests short and reserve larger version sweeps for release and scheduled builds."""
-    selected = [('snapshot', '26.4-rc-1'), ('via-client', '26.2'), ('via-plus', '26.2'), ('mod-payloads', '26.3'), ('paper-plugins', '26.3'), ('proxy-native', '26.3')]
+    selected = [('native-26.4', '26.4'), ('via-client', '26.2'), ('via-plus', '26.2'), ('mod-payloads', '26.3'), ('paper-plugins', '26.3'), ('proxy-native', '26.3')]
     if tier != 'pull_request':
         selected.extend([('via-client', '1.21.11'), ('via-plus', '1.21.11'), ('terrain', '26.3'), ('proxy', '26.2')])
     if tier in ('schedule', 'workflow_dispatch'):
@@ -58,7 +58,7 @@ def collect(folder, tier, revision):
         row = json.loads(path.read_text())
         identity = key(row)
         assert identity in expected and identity not in results, 'Unexpected or duplicate compatibility case'
-        client = row['server'] if row['scenario'] == 'snapshot' else '26.3'
+        client = row['server'] if row['scenario'] == 'native-26.4' else '26.3'
         assert (row['schema'], row['revision'], row['status'], row['client']) == (1, revision, 'passed', client), 'Invalid receipt'
         assert row['inputs'] == expected_inputs(row['scenario'], row['mode']), 'Integration lock mismatch'
         results[identity] = row

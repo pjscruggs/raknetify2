@@ -101,8 +101,8 @@ def configure_client(game, args):
 
 
 def client_version(args):
-    """Use matching game versions for the native snapshot pair and the stable client for compatibility cases."""
-    return args.server_version if args.scenario == 'snapshot' else '26.3'
+    """Use matching game versions for the native 26.4 pair and the stable client for compatibility cases."""
+    return args.server_version if args.scenario == 'native-26.4' else '26.3'
 
 
 def client_command(args, authority, runtime):
@@ -116,7 +116,7 @@ def client_command(args, authority, runtime):
             '-cp', os.pathsep.join(map(str, libraries)), 'net.fabricmc.loader.impl.launch.knot.KnotClient',
             '--gameDir', str(game), '--assetsDir', str(args.assets_dir), '--assetIndex', metadata['assetIndex']['id'],
             '--version', metadata['id'], '--accessToken', '0', '--username', 'TransportProbe', '--offlineDeveloperMode',
-            *(['--graphicsBackend', 'opengl'] if args.scenario == 'snapshot' else [])]
+            *(['--graphicsBackend', 'opengl'] if args.scenario == 'native-26.4' else [])]
 
 
 def prepare_client(args, keys):
