@@ -66,6 +66,12 @@
       "sha512": "4c9ff353ab454881448714bbbeceff68578822fb18455b6f2cd980ab43b3398b00a4bae06957c7f9bdc9ae3b800f27968530100f810eb194cb45cb32245b2f55",
       "version": "0.169.3+26.4"
     },
+    "fabric-api-26.4.1": {
+      "filename": "fabric-api-0.169.5+26.4.1.jar",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/tqkeSlzt/fabric-api-0.169.5%2B26.4.1.jar",
+      "sha512": "18d5126a2fa03c64a53cb04f37f30e860a5aab08f90ab6bcae4ed15f3cf93458053cf95f7ea2ee9ea1e43395eff07c14c5b26e45fd353ae151a8e8d608ad5527",
+      "version": "0.169.5+26.4.1"
+    },
     "fabric-api-fabric": {
       "filename": "fabric-api-0.169.4+26.3.jar",
       "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/wlxCP3za/fabric-api-0.169.4%2B26.3.jar",

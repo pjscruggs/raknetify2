@@ -29,8 +29,14 @@ class CompatibilityReportTest(unittest.TestCase):
             folder = self.folder / entry['scenario']
             folder.mkdir()
             row = dict(entry, schema=1, client=entry['server'] if entry['scenario'] == 'native-26.4' else '26.3', status='passed', revision='expected', raknetify='fixture', sha256='a' * 64,
-                       inputs=self.plan.expected_inputs(entry['scenario'], entry['mode']))
+                       inputs=self.plan.expected_inputs(entry['scenario'], entry['mode'], entry['server']))
             (folder / 'result.json').write_text(json.dumps(row))
+
+    def test_patch_inputs(self):
+        """Ordered connections must use the API built for the tested Minecraft patch."""
+        for version in ('26.4', '26.4.1'):
+            inputs = self.plan.expected_inputs('native-26.4', 'ordered', version)
+            self.assertIn('fabric-api-' + version, inputs)
 
     def test_missing_and_duplicate(self):
         """Neither another copy nor a missing artifact proves a complete matrix."""

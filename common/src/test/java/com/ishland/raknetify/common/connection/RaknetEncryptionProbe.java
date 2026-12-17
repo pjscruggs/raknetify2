@@ -102,7 +102,7 @@ public final class RaknetEncryptionProbe extends SimpleChannelInboundHandler<Obj
         // Minecraft 26.4 and its two release candidates share the options exchange.
         this.acknowledgesOptions =
                 switch (protocol) {
-                    case 778, 1073742176, 1073742177 -> true;
+                    case 778, 779, 1073742176, 1073742177 -> true;
                     default -> false;
                 };
         this.payloadSize = payloadSize;
