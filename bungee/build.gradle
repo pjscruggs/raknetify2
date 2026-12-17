@@ -16,11 +16,10 @@ group = project.maven_group + ".bungee"
 
 repositories {
     ivy {
-        url = 'https://ci.md-5.net/job/'
+        url = 'https://github.com/SpigotMC/'
+        content { includeModule 'bungee', 'BungeeCord' }
         patternLayout {
-//            artifact "[organization]/versions/[module]/builds/[revision]/downloads/[organization]-[module]-[revision](.[ext])"
-            // https://ci.md-5.net/job/BungeeCord/1636/artifact/bootstrap/target/BungeeCord.jar
-            artifact "[module]/[revision]/artifact/bootstrap/target/BungeeCord(.[ext])"
+            artifact '[module]/releases/download/build/b[revision]/[module](.[ext])'
         }
         metadataSources {
             it.artifact()
@@ -30,12 +29,20 @@ repositories {
 
 configurations {
     shadowInclude
+    bungeeBootstrap
+}
+
+/** BungeeCord now ships its API and runtime dependencies as nested libraries. */
+def extractBungee = tasks.register('extractBungee', Sync) {
+    from({ zipTree(configurations.bungeeBootstrap.singleFile) }) {
+        include 'META-INF/libraries/*.jar'
+    }
+    into layout.buildDirectory.dir('bungee-classpath')
 }
 
 dependencies {
-    implementation 'bungee:BungeeCord:2000'
-//    implementation "net.md-5:bungeecord-proxy:1.+"
-//    compileOnly 'org.projectlombok:lombok:1.18.24' // for bungeecord sources
+    bungeeBootstrap 'bungee:BungeeCord:2119'
+    implementation files(extractBungee).asFileTree.matching { include '**/*.jar' }
 
     shadowInclude implementation(project(":common"))
     testImplementation 'org.junit.jupiter:junit-jupiter:5.14.4'

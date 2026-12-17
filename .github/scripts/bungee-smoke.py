@@ -54,7 +54,7 @@ def run_case(args, forwarded):
             ready(process, log)
             with sibling('udp-proxy-fixture').transport(forwarded, args.port) as port:
                 args.udp_port = port
-                for protocol in (763, 769):
+                for protocol in (763, 769, 778, 779):
                     expected = probes.tcp(args.port, protocol, False, smoke, forwarded)
                     actual = probes.udp(args, protocol, 'status')
                     assert actual['description'] == expected['description'], (expected, actual)

@@ -1,7 +1,7 @@
 {
   "bungee": {
-    "url": "https://hub.spigotmc.org/jenkins/job/BungeeCord/2111/artifact/bootstrap/target/BungeeCord.jar",
-    "sha512": "370b282d98469b11f6a6c87460bb59e3025193c550ef7cbccf859fabedc188f5f4d0e2cde60b472db2367efe24dc4e1aed90cdf4346bcab26ceedbba940d6ba4"
+    "url": "https://github.com/SpigotMC/BungeeCord/releases/download/build/b2119/BungeeCord.jar",
+    "sha512": "b5c1d088d0b3e522b1531173524b97b8b6648e082735af3490b3b0ccb339748df4d81971d9751ee1ce90d5758e3244c86d8f8f87bdb26ee937d847e336aba403"
   },
   "velocity": {
     "url": "https://fill-data.papermc.io/v1/objects/b4e3164df5377346854dc6cb9e6a78022b1946ff69e89676313f5f6f1c6f0fb3/velocity-3.5.1-615.jar",

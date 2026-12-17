@@ -7,8 +7,8 @@
     "sha256": "650805b63174770b557d83bbfcdd16ec39531124b7b850589bad59bc4b6a0af8"
   },
   "spigot": {
-    "buildTools": "https://hub.spigotmc.org/jenkins/job/BuildTools/201/artifact/target/BuildTools.jar",
-    "sha256": "81ed06f5ce5fb705b558bf9b3cc2c5c53cdd9742406c5338c452faa13a1e1c24",
+    "buildTools": "https://github.com/SpigotMC/BuildTools/releases/download/build/b203/BuildTools.jar",
+    "sha256": "6b3bf3238be93f5fbb34312cf3451e749247689aa1936d705c4531b5533e5a5f",
     "maven": {
       "version": "3.9.6",
       "url": "https://archive.apache.org/dist/maven/maven-3/3.9.6/binaries/apache-maven-3.9.6-bin.zip",
