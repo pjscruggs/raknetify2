@@ -177,7 +177,8 @@ def supported_games(source, compatibility, loader):
         return [version.replace('26.4-rc-1', '26.4-snapshot') for version in compatibility['gameVersions']]
     if loader == 'spigot':
         return [json.loads((source / 'spigot-servers.json').read_text(encoding='utf-8'))['minecraft']]
-    return [json.loads((source / 'native-loaders.json').read_text(encoding='utf-8'))[loader]['minecraft']]
+    target = json.loads((source / 'native-loaders.json').read_text(encoding='utf-8'))[loader]
+    return [target['minecraft']] + [item['minecraft'] for item in target.get('additional', [])]
 
 
 def main():

@@ -7,15 +7,25 @@
   },
   "neoforge": {
     "minecraft": "26.3",
-    "version": "26.3.0.101",
-    "installer": "https://maven.neoforged.net/releases/net/neoforged/neoforge/26.3.0.101/neoforge-26.3.0.101-installer.jar",
-    "sha256": "6bac566026d3f18b1dd9a529e7a4041fbc3141841e72d869c54f06730a38f09d"
+    "version": "26.3.0.119",
+    "installer": "https://maven.neoforged.net/releases/net/neoforged/neoforge/26.3.0.119/neoforge-26.3.0.119-installer.jar",
+    "sha256": "59c2e0cc29382afba2935f8314e42d5f4ce8b22b361a7ed27a15cedcd21a7309",
+    "minimum": "26.3.0.101",
+    "additional": [
+      {
+        "minecraft": "26.4.1",
+        "version": "26.4.1.3-beta",
+        "installer": "https://maven.neoforged.net/releases/net/neoforged/neoforge/26.4.1.3-beta/neoforge-26.4.1.3-beta-installer.jar",
+        "sha256": "cde49dded59b0f2171ab636d43683f862991487a36c917c94c1c3c43b16f46f2"
+      }
+    ]
   },
   "neoforge-mc1.21.1": {
     "minecraft": "1.21.1",
-    "version": "21.1.266",
-    "installer": "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.1.266/neoforge-21.1.266-installer.jar",
-    "sha256": "4f312ec39ff935c661f4053ef398056a8f946057b04be1c1eebf0518a18b2ba2"
+    "version": "21.1.268",
+    "installer": "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.1.268/neoforge-21.1.268-installer.jar",
+    "sha256": "6e9da1f350ab34b303ebdec2d446389bd176632d84b61f7ba52eb5a80086c8ff",
+    "minimum": "21.1.266"
   },
   "forge-mc1.20.1": {
     "minecraft": "1.20.1",

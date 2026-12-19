@@ -216,12 +216,14 @@ def await_ready(process, events):
 
 def check_tcp_when_ready(port, metadata, proxy_protocol=False):
     """Retry transient socket readiness failures without hiding incorrect status responses."""
-    for attempt in range(10):
+    # New worlds can still be saving several seconds after the server prints Done.
+    deadline = time.monotonic() + 20
+    while True:
         try:
             check_tcp(port, metadata, proxy_protocol)
             return
         except (EOFError, OSError):
-            if attempt == 9:
+            if time.monotonic() >= deadline:
                 raise
             time.sleep(0.5)
 

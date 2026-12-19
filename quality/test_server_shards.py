@@ -4,6 +4,7 @@ import importlib.util
 import json
 from pathlib import Path
 import unittest
+from unittest.mock import Mock
 
 
 def server_module():
@@ -13,6 +14,30 @@ def server_module():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+class ServerReadinessTests(unittest.TestCase):
+    """Check the bounded status probe independently of Minecraft startup speed."""
+
+    def test_slow_start(self):
+        """Allow the initial world save to outlast ten early socket closures."""
+        server = server_module()
+        server.time = Mock()
+        server.time.monotonic.side_effect = range(15)
+        server.check_tcp = Mock(side_effect=[EOFError] * 12 + [None])
+        server.check_tcp_when_ready(1, {})
+        self.assertEqual(server.check_tcp.call_count, 13)
+
+    def test_terminal_errors(self):
+        """Stop at the deadline or immediately upon a wrong protocol response."""
+        server = server_module()
+        server.time = Mock()
+        server.time.monotonic.side_effect = [0, 20, 21]
+        server.check_tcp = Mock(side_effect=[OSError, AssertionError])
+        with self.assertRaises(OSError):
+            server.check_tcp_when_ready(1, {})
+        with self.assertRaises(AssertionError):
+            server.check_tcp_when_ready(1, {})
 
 
 class ServerShardTests(unittest.TestCase):

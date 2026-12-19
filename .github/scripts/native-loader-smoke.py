@@ -315,9 +315,15 @@ def client(args, lock, metadata, join=False):
                profile['mainClass'], *profile['arguments']['game'], '--gameDir', str(folder),
                '--assetsDir', str(asset_directory), '--assetIndex', metadata['assetIndex']['id'],
                '--version', profile['id'], '--accessToken', '0', '--username', 'TransportProbe', '--offlineDeveloperMode']
+    env = os.environ.copy()
+    if lock['minecraft'].startswith('26.4'):
+        if sys.platform == 'linux':
+            # Keep EGL loaded until the SDL shutdown callback returns under Xvfb.
+            env['LD_PRELOAD'] = 'libEGL.so.1 ' + env.get('LD_PRELOAD', '')
+        command.extend(['--graphicsBackend', 'opengl'])
     log = args.work_dir / 'client.log'
     with log.open('w', encoding='utf-8') as output:
-        subprocess.run(command, cwd=folder, stdout=output, stderr=subprocess.STDOUT, check=True, timeout=180)
+        subprocess.run(command, cwd=folder, stdout=output, stderr=subprocess.STDOUT, check=True, timeout=180, env=env)
     text = log.read_text(encoding='utf-8')
     assert 'PASS native loader client contracts' in text, log
     assert 'PASS native threaded transport closure' in text, log
@@ -360,6 +366,7 @@ def check_failures(log):
 def main():
     """Install and exercise one pinned native loader using the exact artifacts supplied by the build job."""
     parser = argparse.ArgumentParser()
+    parser.add_argument('--minecraft')
     parser.add_argument('--loader', choices=['forge', 'neoforge'], required=True)
     parser.add_argument('--jar', type=Path, required=True)
     parser.add_argument('--fixture', type=Path, required=True)
@@ -377,6 +384,8 @@ def main():
         args.assets_dir = args.assets_dir.resolve()
     args.work_dir.mkdir(parents=True, exist_ok=True)
     lock = json.loads((Path(__file__).resolve().parents[2] / 'native-loaders.json').read_text())[args.loader]
+    if args.minecraft:
+        lock = next(item for item in [lock, *lock.get('additional', [])] if item['minecraft'] == args.minecraft)
     metadata = minecraft_metadata(lock['minecraft'])
     if args.side != 'client':
         server(args, lock, metadata)

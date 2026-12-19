@@ -22,7 +22,7 @@ Download from [GitHub Releases](https://github.com/pjscruggs/raknetify2/releases
 | Forge 1.20.1 client or server (Java 17) | `raknetify2-forge-mc1.20.1-*.jar` | `mods` |
 | Forge 26.3 client or server | `raknetify2-forge-*.jar` | `mods` |
 | NeoForge 1.21.1 client or server (Java 21) | `raknetify2-neoforge-mc1.21.1-*.jar` | `mods` |
-| NeoForge 26.3 client or server | `raknetify2-neoforge-*.jar` | `mods` |
+| NeoForge 26.3 or 26.4.1 client or server | `raknetify2-neoforge-*.jar` | `mods` |
 | Spigot or Paper server | `raknetify2-spigot-*.jar` | `plugins` |
 | Velocity proxy | `raknetify2-velocity-*.jar` | `plugins` |
 | BungeeCord proxy | `raknetify2-bungee-*.jar` | `plugins` |

@@ -55,7 +55,7 @@ dependencies {
 processResources {
     inputs.property 'version', project.version
     inputs.property 'minecraft', supported.minecraft
-    inputs.property 'neoforge', supported.version
+    inputs.property 'neoforge', supported.minimum
     filesMatching('META-INF/neoforge.mods.toml') {
         expand version: inputs.properties.version, minecraft: inputs.properties.minecraft, neoforge: inputs.properties.neoforge
     }

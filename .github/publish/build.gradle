@@ -105,5 +105,6 @@ static void validateTarget(String loader, String destination) {
 static List supportedGames(String loader, Map compatibility, Map nativeLoaders, File spigotManifest) {
     if (loader == 'fabric') return compatibility.gameVersions as List
     if (loader == 'spigot') return [new JsonSlurper().parse(spigotManifest).minecraft]
-    return [nativeLoaders[loader].minecraft]
+    def target = nativeLoaders[loader]
+    return [target.minecraft] + (target.additional ?: []).collect { it.minecraft }
 }
