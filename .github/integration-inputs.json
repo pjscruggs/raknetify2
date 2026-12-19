@@ -61,22 +61,22 @@
       "version": "Fabric-26.3-v2.21.0"
     },
     "fabric-api-26.4": {
-      "filename": "fabric-api-0.169.3+26.4.jar",
-      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/QTMtwM7B/fabric-api-0.169.3%2B26.4.jar",
-      "sha512": "4c9ff353ab454881448714bbbeceff68578822fb18455b6f2cd980ab43b3398b00a4bae06957c7f9bdc9ae3b800f27968530100f810eb194cb45cb32245b2f55",
-      "version": "0.169.3+26.4"
+      "filename": "fabric-api-0.170.0+26.4.1.jar",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/ePTbzLyF/fabric-api-0.170.0%2B26.4.1.jar",
+      "sha512": "578441b06a128316751ee0747384d63dafac2d9af04d512ddce71fca07d23c704e457203760b9e35401e448f59962ad1899cd5edc580e1c207190e3f27c5baa9",
+      "version": "0.170.0+26.4.1"
     },
     "fabric-api-26.4.1": {
-      "filename": "fabric-api-0.169.5+26.4.1.jar",
-      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/tqkeSlzt/fabric-api-0.169.5%2B26.4.1.jar",
-      "sha512": "18d5126a2fa03c64a53cb04f37f30e860a5aab08f90ab6bcae4ed15f3cf93458053cf95f7ea2ee9ea1e43395eff07c14c5b26e45fd353ae151a8e8d608ad5527",
-      "version": "0.169.5+26.4.1"
+      "filename": "fabric-api-0.170.0+26.4.1.jar",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/ePTbzLyF/fabric-api-0.170.0%2B26.4.1.jar",
+      "sha512": "578441b06a128316751ee0747384d63dafac2d9af04d512ddce71fca07d23c704e457203760b9e35401e448f59962ad1899cd5edc580e1c207190e3f27c5baa9",
+      "version": "0.170.0+26.4.1"
     },
     "fabric-api-fabric": {
-      "filename": "fabric-api-0.169.4+26.3.jar",
-      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/wlxCP3za/fabric-api-0.169.4%2B26.3.jar",
-      "sha512": "a6ac1670aedadd2abd16c50f96f9df762c4ad91755beadebac0e7f7b4fe000ddcb36b166825e10ba1b4049ec2547facc15320d03c7d8303768a7f2cf3af83f6f",
-      "version": "0.169.4+26.3"
+      "filename": "fabric-api-0.170.0+26.3.jar",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/uim1dISX/fabric-api-0.170.0%2B26.3.jar",
+      "sha512": "a6788f663f7ab3744611952a1515d61373beb09d8db2f2646003c0260773da8300f6081eb8b67d485a2a7472b42093b85fb8fade63c4cd0284e24c755c49e854",
+      "version": "0.170.0+26.3"
     },
     "minihud-26.3": {
       "filename": "minihud-fabric-26.3-0.41.2.jar",
