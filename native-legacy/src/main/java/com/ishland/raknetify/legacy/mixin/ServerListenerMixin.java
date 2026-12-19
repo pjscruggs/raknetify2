@@ -25,6 +25,7 @@
 
 package com.ishland.raknetify.legacy.mixin;
 
+import com.ishland.raknetify.common.util.UdpBindFailure;
 import com.ishland.raknetify.legacy.ForgeChannels;
 
 import io.netty.bootstrap.ServerBootstrap;
@@ -36,6 +37,9 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
+import java.io.IOException;
+import java.net.InetSocketAddress;
+
 /** Shares Forge's network initializer between its TCP listener and the companion UDP listener. */
 @Mixin(value = ServerConnectionListener.class, remap = false)
 abstract class ServerListenerMixin {
@@ -43,7 +47,8 @@ abstract class ServerListenerMixin {
      * Binds the TCP port first so an ephemeral port selects the same number for UDP.
      *
      * @param bootstrap configured native Minecraft bootstrap
-     * @return completed TCP bind whose listener also owns the UDP endpoint
+     * @return completed TCP bind, even if the companion UDP port is occupied
+     * @throws IOException for UDP failures other than a port conflict
      */
     @Redirect(
             method = {"m_9711_", "startTcpServerListener"},
@@ -52,10 +57,18 @@ abstract class ServerListenerMixin {
                             value = "INVOKE",
                             target =
                                     "Lio/netty/bootstrap/ServerBootstrap;bind()Lio/netty/channel/ChannelFuture;"))
-    private ChannelFuture bindCompanion(final ServerBootstrap bootstrap) {
+    private ChannelFuture bindCompanion(final ServerBootstrap bootstrap) throws IOException {
         ChannelFuture tcp = bootstrap.bind().syncUninterruptibly();
         try {
             ForgeChannels.bind(bootstrap, tcp.channel());
+        } catch (IOException failure) {
+            int port = ((InetSocketAddress) tcp.channel().localAddress()).getPort();
+            if (UdpBindFailure.occupied(
+                    failure, Integer.getInteger("raknetify.fabric.portOverride", port))) {
+                return tcp;
+            }
+            tcp.channel().close().syncUninterruptibly();
+            throw failure;
         } catch (RuntimeException failure) {
             tcp.channel().close().syncUninterruptibly();
             throw failure;

@@ -45,6 +45,7 @@ import network.ycc.raknet.RakNet;
 import network.ycc.raknet.client.channel.RakNetClientThreadedChannel;
 import network.ycc.raknet.server.channel.RakNetServerChannel;
 
+import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 
@@ -74,8 +75,9 @@ public final class ForgeChannels {
      *
      * @param original native bootstrap or initializer configured by the mod loader
      * @param tcp bound native TCP listener whose lifetime owns the UDP endpoint
+     * @throws IOException if Netty propagates a socket failure from the bind future
      */
-    public static void bind(final ServerBootstrap original, final Channel tcp) {
+    public static void bind(final ServerBootstrap original, final Channel tcp) throws IOException {
         boolean epoll = original.config().group() instanceof EpollEventLoopGroup;
         InetSocketAddress address = (InetSocketAddress) tcp.localAddress();
         int port = Integer.getInteger("raknetify.fabric.portOverride", address.getPort());

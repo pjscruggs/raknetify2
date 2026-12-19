@@ -32,6 +32,7 @@ import com.ishland.raknetify.common.proxy.ProxyProtocol;
 import com.ishland.raknetify.common.util.ConsoleMessages;
 import com.ishland.raknetify.common.util.NetworkInterfaceListener;
 import com.ishland.raknetify.common.util.ThreadLocalUtil;
+import com.ishland.raknetify.common.util.UdpBindFailure;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
@@ -160,11 +161,30 @@ public abstract class MixinServerNetworkIo {
                         NetworkInterfaceListener.addListener(this.raknetify$eventListener);
                     }
                 } else {
-                    System.out.println(ConsoleMessages.text("starting", address));
-                    startTcpServerListener(address, udpPort);
+                    raknetify$bindExplicit(address, udpPort);
                 }
             } finally {
                 ThreadLocalUtil.setInitializingRaknet(false);
+            }
+        }
+    }
+
+    /**
+     * Leaves TCP available on an explicit address when another service owns its UDP port.
+     *
+     * @param address configured server address
+     * @param udpPort requested port after applying the UDP override
+     * @throws IOException for socket failures other than port contention
+     */
+    @Unique
+    private void raknetify$bindExplicit(final InetAddress address, final int udpPort)
+            throws IOException {
+        System.out.println(ConsoleMessages.text("starting", address));
+        try {
+            startTcpServerListener(address, udpPort);
+        } catch (IOException failure) {
+            if (!UdpBindFailure.occupied(failure, udpPort)) {
+                throw failure;
             }
         }
     }

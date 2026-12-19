@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import secrets
 import shutil
+import socket
 import sys
 import subprocess
 import time
@@ -200,6 +201,41 @@ def encrypted_direct(args, native, launch, command, folder):
         properties.write_text(offline)
 
 
+def occupied_udp(args, native, command, folder, version):
+    """Keep TCP status reachable without taking another service's UDP socket."""
+    log = args.work_dir / 'occupied-udp.log'
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as owner:
+        owner.bind(('127.0.0.1', 28991))
+        with running(command, folder, log, 'stop') as server:
+            await_line(server, log, 'Done (')
+            await_line(server, log, 'TCP only')
+            metadata = {'name': version, 'protocol_version': {'1.20.1': 763, '1.21.1': 767}[version]}
+            native.sibling('server-smoke').check_tcp_when_ready(28990, metadata)
+    native.check_failures(log)
+
+
+def sable_compatibility(args, native, launch, command, folder):
+    """Exercise the Sable UDP conflict and preserve the independent listener on split ports."""
+    url = 'https://cdn.modrinth.com/data/T9PomCSv/versions/fg9dTRz9/sable-neoforge-1.21.1-2.0.6.jar'
+    digest = ('76d293ce751a01cb9c095a3659b0a41e03e005480bc9d76dfdc73ec7c2eabf79'
+              '23740c7b077921d42616673c496cd5143569f2085ddcebe174fd91d81e2a04b8')
+    jar = native.download(folder / 'mods/sable.jar', url, digest, 'sha512')
+    shutil.copy2(jar, args.work_dir / 'client/mods/sable.jar')
+    log = args.work_dir / 'server.log'
+    log.replace(args.work_dir / 'direct-server.log')
+    shared = [arg for arg in command if not arg.startswith('-Draknetify.fabric.portOverride=')]
+    with running(shared, folder, log, 'stop') as server:
+        await_line(server, log, 'Done (')
+        assert 'Server UDP channel active' not in log.read_text(errors='replace')
+        native.check_failures(join(args, launch, server, 'raknet;127.0.0.1:28990', 'sable'))
+    native.check_failures(log)
+    log.replace(args.work_dir / 'sable-server.log')
+    with running(command, folder, log, 'stop') as server:
+        await_line(server, log, 'Done (')
+        await_line(server, log, 'Server UDP channel active')
+    native.check_failures(log)
+
+
 def main():
     """Use distinct TCP and UDP ports so successful quick play cannot be a TCP fallback."""
     parser = argparse.ArgumentParser()
@@ -228,8 +264,11 @@ def main():
     argfile = folder / 'libraries/net' / group / loader / lock['version'] / platform_args
     server_log = args.work_dir / 'server.log'
     command = [args.java, '-Xmx1200m', '-Draknetify.fabric.portOverride=28991', '@' + str(argfile), 'nogui']
+    occupied_udp(args, native, command, folder, lock["minecraft"])
     encrypted_direct(args, native, launch, command, folder)
     native.check_failures(server_log)
+    if args.loader == 'neoforge-mc1.21.1':
+        sable_compatibility(args, native, launch, command, folder)
     if args.proxy_bundle:
         server_log.replace(args.work_dir / 'direct-server.log')
         test_proxy(args, launch, command, folder)
